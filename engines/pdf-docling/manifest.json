@@ -1,0 +1,8 @@
+{
+  "id": "pdf-docling",
+  "name": "PDF engine (Docling)",
+  "description": "Converts PDF documents to Markdown with Docling: native text layer, layout, tables and equations.",
+  "license": { "code": "MIT", "models": "Apache-2.0 / MIT / CDLA-Permissive" },
+  "download_size_mb": 4500,
+  "entry": "engine.py"
+}

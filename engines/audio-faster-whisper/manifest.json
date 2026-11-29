@@ -1,0 +1,9 @@
+{
+  "id": "audio-faster-whisper",
+  "name": "Whisper extension (dictation and second opinion)",
+  "description": "Dictation in the review mode: say a turn again into the microphone instead of retyping it (Whisper large-v3-turbo, 1.6 GB downloaded at the first use). With the Parakeet engine: also re-reads the passages the language guard flags with Whisper large-v3 and shows both versions. Works on the GPU or the processor.",
+  "license": { "code": "MIT", "models": "MIT (Whisper large-v3, CTranslate2 conversion by Systran; Whisper large-v3-turbo, CTranslate2 conversion by Mobius Labs)" },
+  "download_size_mb": 4500,
+  "extends": "audio-parakeet",
+  "entry": "engine.py"
+}

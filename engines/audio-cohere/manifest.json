@@ -1,0 +1,8 @@
+{
+  "id": "audio-cohere",
+  "name": "Speech engine (Cohere Transcribe)",
+  "description": "Transcribes audio and video with Cohere Transcribe (14 languages, chosen per file), on an NVIDIA graphics card or on the processor (about 10 GB of memory).",
+  "license": { "code": "MIT", "models": "Apache-2.0 (Cohere Transcribe), MIT (silero VAD)" },
+  "download_size_mb": 6500,
+  "entry": "engine.py"
+}

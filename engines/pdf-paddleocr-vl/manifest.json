@@ -1,0 +1,14 @@
+{
+  "id": "pdf-paddleocr-vl",
+  "name": "High-quality OCR extension (PaddleOCR-VL)",
+  "description": "Reads scanned PDF pages with PaddleOCR-VL 1.6 in 'High quality' mode: much better than the built-in OCR on old scans and two-column pages, slower. Also reads equations as LaTeX with PP-FormulaNet+ M, far more accurately and about 20 times faster than the built-in formula model. Needs an NVIDIA graphics card.",
+  "license": {
+    "code": "Apache-2.0",
+    "models": "Apache-2.0"
+  },
+  "download_size_mb": 5000,
+  "requires": "nvidia-gpu",
+  "extends": "pdf-docling",
+  "entry": "engine.py",
+  "hq_ocr": true
+}

@@ -1,0 +1,8 @@
+{
+  "id": "audio-parakeet",
+  "name": "Speech engine (Parakeet)",
+  "description": "Transcribes audio and video with NVIDIA Parakeet TDT 0.6B v3 (25 European languages), on the GPU through DirectML or on the CPU.",
+  "license": { "code": "MIT", "models": "CC-BY-4.0 (Parakeet), MIT (silero VAD)" },
+  "download_size_mb": 1200,
+  "entry": "engine.py"
+}

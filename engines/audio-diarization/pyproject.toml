@@ -1,0 +1,29 @@
+[project]
+name = "markmill-engine-audio-diarization"
+version = "0.1.0"
+description = "Markmill extension: who speaks when (pyannote Community-1), for meetings and interviews."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # torchaudio (needed by pyannote.audio) stops at 2.11 for CUDA 12.6.
+    "torch==2.11.0",
+    "torchaudio==2.11.0",
+    "pyannote.audio==4.0.7",
+    # PyAV wheels carry an LGPL build of FFmpeg: the audio is decoded here and
+    # passed in memory, so torchcodec never needs a separate FFmpeg.
+    "av",
+    "numpy",
+    # PyTorch needs msvcp140.dll, absent from a fresh Windows.
+    "msvc-runtime; sys_platform == 'win32'",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+torchaudio = { index = "pytorch-cu126" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true

@@ -1,0 +1,26 @@
+name: Bug report
+description: Something did not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please do not attach your own documents or recordings** (they may be private or copyrighted). Describe the file instead (pages, scanned or not, language, length), or reproduce the problem with a file you are free to share.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: Diagnostic information
+      description: Versions, hardware and the end of the log (no file names). Paste it here.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Markmill version
+      placeholder: "0.1.0"

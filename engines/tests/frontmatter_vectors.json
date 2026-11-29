@@ -1,0 +1,26 @@
+{
+  "values": {"title": "Example article", "source": "example.pdf", "date": "2026-11-28", "engine": "Markmill, Docling 2.137.0", "pages": "12", "duration": "", "language": "", "tags": ["pdf"]},
+  "render": [
+    {"name": "variables and an empty one keep their key", "properties": [["title", "{title}"], ["DOI", ""], ["duration", "{duration}"], ["created", "{date}"], ["tags", "{tags}"]],
+     "expected": ["title: \"Example article\"", "DOI:", "duration:", "created: 2026-11-28", "tags: [pdf]"]},
+    {"name": "text around a variable", "properties": [["conversion", "{engine} on {date}"], ["pages", "{pages}"], ["all", "{tags}, x"]],
+     "expected": ["conversion: \"Markmill, Docling 2.137.0 on 2026-11-28\"", "pages: 12", "all: \"pdf, x\""]},
+    {"name": "unknown variable stays as written, yes is quoted", "properties": [["a", "{foo}"], ["b", "yes"], ["c", "plain"]],
+     "expected": ["a: \"{foo}\"", "b: \"yes\"", "c: plain"]},
+    {"name": "quotes and colons are escaped", "properties": [["note", "He said \"hi\": ok \\ done"]],
+     "expected": ["note: \"He said \\\"hi\\\": ok \\\\ done\""]},
+    {"name": "keys with spaces, dashes and accents", "properties": [["container-title", ""], ["Année", "x"], ["source file", "{source}"]],
+     "expected": ["container-title:", "Année: x", "source file: example.pdf"]},
+    {"name": "line breaks in a value become spaces", "values": {"title": "Two\nlines\r\nhere"}, "properties": [["title", "{title}"]],
+     "expected": ["title: \"Two lines here\""]}
+  ],
+  "errors": [
+    {"name": "empty key", "properties": [["", "x"]]},
+    {"name": "colon in a key", "properties": [["a:b", "x"]]},
+    {"name": "leading dash", "properties": [["-a", "x"]]},
+    {"name": "newline in a key", "properties": [["a\nb", "x"]]},
+    {"name": "trailing space", "properties": [["a ", "x"]]},
+    {"name": "duplicate key", "properties": [["a", "x"], ["a", "y"]]},
+    {"name": "line break in a value", "properties": [["a", "x\ny"]]}
+  ]
+}

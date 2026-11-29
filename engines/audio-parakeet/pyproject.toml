@@ -1,0 +1,17 @@
+[project]
+name = "markmill-engine-audio-parakeet"
+version = "0.1.0"
+description = "Markmill audio and video to Markdown engine (Parakeet TDT 0.6B v3)."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "onnx-asr[hub]==0.12.0",
+    "onnxruntime-directml",
+    # PyAV wheels carry an LGPL build of FFmpeg (no separate ffmpeg binary).
+    "av",
+    "numpy",
+    # onnxruntime needs the Visual C++ runtime, absent from a fresh Windows.
+    "msvc-runtime; sys_platform == 'win32'",
+]
+
+[tool.uv]
+package = false

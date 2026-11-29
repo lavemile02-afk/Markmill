@@ -1,0 +1,29 @@
+appId: org.markmill.app
+productName: Markmill
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: ../THIRD_PARTY_LICENSES.md
+    to: THIRD_PARTY_LICENSES.md
+  - from: ../LICENSE
+    to: LICENSE.txt
+  - from: resources/bin
+    to: bin
+  - from: ../engines
+    to: engines
+    filter:
+      - "**/*"
+      - "!**/.venv/**"
+      - "!**/__pycache__/**"
+      - "!tests/**"
+win:
+  target: nsis
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false

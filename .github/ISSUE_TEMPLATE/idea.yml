@@ -1,0 +1,19 @@
+name: Idea
+description: A new tool, a better default, something missing.
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not attach private or copyrighted documents; describe them instead.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would you like Markmill to do, and for which files?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters to you

@@ -1,0 +1,25 @@
+# Private benchmark material (author's documents and recordings): never commit
+bench/private/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node / Electron
+node_modules/
+dist/
+out/
+
+# Secrets and local settings
+.env
+.claude/settings.local.json
+
+# App build artefacts
+app/resources/bin/
+*.tsbuildinfo
+
+# Syncthing (the author syncs this folder between computers)
+.stignore
+.stfolder/
+.stversions/

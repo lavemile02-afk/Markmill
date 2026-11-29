@@ -1,0 +1,8 @@
+{
+  "id": "audio-diarization",
+  "name": "Speakers extension (pyannote)",
+  "description": "For meetings and interviews: finds who speaks when, so the note shows one paragraph per speaker (Speaker 1, Speaker 2…). You give the number of people, or let it guess. Works on an NVIDIA graphics card (fast) or the processor (about 3 times real time).",
+  "license": { "code": "MIT", "models": "CC-BY-4.0 (pyannote Community-1)" },
+  "download_size_mb": 3200,
+  "entry": "engine.py"
+}

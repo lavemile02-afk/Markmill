@@ -1,0 +1,14 @@
+{
+  "id": "pdf-unlimited-ocr",
+  "name": "High-quality OCR extension (Unlimited-OCR)",
+  "description": "Reads scanned PDF pages with Baidu's Unlimited-OCR in 'High quality' mode, an alternative to PaddleOCR-VL. Needs an NVIDIA graphics card. Note: this extension runs Python code that comes with the model (from Baidu, on Hugging Face), pinned to one reviewed version (revision 07dea83).",
+  "license": {
+    "code": "MIT (Baidu); model code Apache-2.0 (DeepSeek)",
+    "models": "MIT"
+  },
+  "download_size_mb": 9500,
+  "requires": "nvidia-gpu",
+  "extends": "pdf-docling",
+  "hq_ocr": true,
+  "entry": "engine.py"
+}

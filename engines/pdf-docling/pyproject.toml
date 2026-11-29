@@ -1,0 +1,26 @@
+[project]
+name = "markmill-engine-pdf-docling"
+version = "0.1.0"
+description = "Markmill PDF to Markdown engine (Docling)."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "docling==2.137.0",
+    "pypdfium2",
+    "torch",
+    "torchvision",
+    # PyTorch needs msvcp140.dll, absent from a fresh Windows (clean-machine
+    # test, 2026-10-05); this wheel puts the Visual C++ runtime DLLs in the env.
+    "msvc-runtime; sys_platform == 'win32'",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+torchvision = { index = "pytorch-cu126" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true

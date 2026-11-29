@@ -1,0 +1,43 @@
+# CPU-only checks: no model, no GPU, no installer build.
+name: CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  engines:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test dependencies (pure-function tests only)
+        run: python -m pip install pillow ruff
+      - name: Lint (errors only)
+        run: ruff check engines bench/markmill_bench --select E9,F63,F7,F82
+      - name: Unit tests
+        run: python -m unittest discover -s engines/tests -v
+
+  app:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: app
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - name: App unit tests (no Electron)
+        run: node --test scripts/test-safety.ts scripts/test-errors.ts scripts/test-jobview.ts scripts/test-inputs.ts scripts/test-queue-order.ts scripts/test-report-view.ts
