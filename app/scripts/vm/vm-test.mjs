@@ -77,6 +77,7 @@ if (phase === 'install') {
   for (const f of [shortPdf, longPdf]) rmSync(join(outDir, basename(f).replace(/\.pdf$/i, '.md')), { force: true })
   const t0 = Date.now()
   await js(`window.markmill.addJobs('pdf', [${JSON.stringify(shortPdf)}])`)
+  await js('window.markmill.playQueue()') // added files wait for Start
   const job = await waitJob(shortPdf, ['done', 'failed'], 3600)
   summary.short_s = Math.round((Date.now() - t0) / 1000)
   summary.short_report = job.report
@@ -85,6 +86,7 @@ if (phase === 'install') {
   check(existsSync(md) && readFileSync(md, 'utf-8').trim().length > 200, 'Markdown file written and not empty')
   check(!(job.report?.warnings ?? []).length, `report without warnings ${JSON.stringify(job.report?.warnings ?? [])}`)
   await js(`window.markmill.addJobs('pdf', [${JSON.stringify(longPdf)}])`)
+  await js('window.markmill.playQueue()') // added files wait for Start
   const running = await waitConverting(longPdf)
   await js(`window.markmill.stopJob(${JSON.stringify(running.id)}, 'after_unit')`)
   const paused = await waitJob(longPdf, ['paused', 'done', 'failed'], 3600)
@@ -95,12 +97,14 @@ if (phase === 'install') {
   check(job?.status === 'paused', `after restart, long PDF still listed as paused (${job?.status} ${job?.done}/${job?.total})`)
   const t0 = Date.now()
   await js(`window.markmill.resumeJob(${JSON.stringify(job.id)})`)
+  await js('window.markmill.playQueue()') // added files wait for Start
   job = await waitJob(longPdf, ['done', 'failed'], 7200)
   summary.resume_s = Math.round((Date.now() - t0) / 1000)
   summary.long_report = job.report
   check(job.status === 'done', `long PDF resumed and finished in ${summary.resume_s} s`)
 } else if (phase === 'busy') {
   await js(`window.markmill.addJobs('pdf', [${JSON.stringify(longPdf)}])`)
+  await js('window.markmill.playQueue()') // added files wait for Start
   const j = await waitConverting(longPdf)
   check(j?.status === 'running', `long PDF converting (${j?.done}/${j?.total})`)
 } else if (phase === 'audio') {
@@ -115,6 +119,7 @@ if (phase === 'install') {
   await js(`window.markmill.saveSettings({ outputDirs: { audio: ${JSON.stringify(outDir)} }, language: 'en', timestamps: true, srt: true })`)
   t0 = Date.now()
   await js(`window.markmill.addJobs('audio', [${JSON.stringify(audio)}])`)
+  await js('window.markmill.playQueue()') // added files wait for Start
   const job = await waitJob(audio, ['done', 'failed'], 3600)
   summary.audio_s = Math.round((Date.now() - t0) / 1000)
   summary.audio_report = job.report

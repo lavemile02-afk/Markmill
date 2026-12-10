@@ -38,7 +38,7 @@ const PER_FILE_S = { gpu: 10, cpu: 20 }
 // 30-minute reportage), on the CPU 8x on the reference i5-12400F; both
 // rounded down for slower computers.
 const AUDIO_SPEED = { gpu: 30, cpu: 6 }
-// Cohere Transcribe, measured on 2026-10-12 (62-min course): RTX 3090 about 100 times real time; 12-core CPU, float32, about 4.5.
+// Cohere Transcribe 03-2026 (the previous model; Cohere Transcribe 2 not measured yet), measured on 2026-10-12 (62-min course): RTX 3090 about 100 times real time; 12-core CPU, float32, about 4.5.
 const COHERE_SPEED = { nvidia: 60, cpu: 3 }
 
 function run(file: string, args: string[]): Promise<string> {

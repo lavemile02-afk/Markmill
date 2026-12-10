@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 (2026-12-09)
+
+- The speech engine now uses Cohere Transcribe 2 (same 14 languages, still
+  chosen per file), downloaded from Cohere's official repository (about
+  4.3 GB). The previous model, Cohere Transcribe 03-2026, is deleted once the
+  new one is ready.
+- Audio engines: PyAV 19.0.2 (19.0.1 was withdrawn for a memory error when
+  decoding some audio files).
+
 ## 0.1.0 (2026-11-28): first release
 
 - Dictation in the review mode: **Dictate** on a turn records the microphone

@@ -7,7 +7,7 @@ import type { Settings, ToolInfo } from './types'
 export const COHERE = 'audio-cohere'
 export const PARAKEET = 'audio-parakeet'
 
-// Cohere Transcribe 03-2026 (engines/audio-cohere/engine.py, LANGUAGES).
+// Cohere Transcribe 2 (engines/audio-cohere/engine.py, LANGUAGES).
 export const COHERE_LANGUAGES: [string, string][] = [
   ['en', 'English'],
   ['fr', 'French'],

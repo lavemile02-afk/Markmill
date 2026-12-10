@@ -32,8 +32,8 @@ class SpeechNoteTests(unittest.TestCase):
         self.assertTrue(md.lstrip().startswith("# cours"))
 
     def test_frontmatter_names_the_engine(self):
-        md = speech.markdown(Path("cours.m4a"), self.SEGS, 12, "fr", False, True, "Cohere Transcribe 03-2026")
-        self.assertIn("Markmill, Cohere Transcribe 03-2026", md)
+        md = speech.markdown(Path("cours.m4a"), self.SEGS, 12, "fr", False, True, "Cohere Transcribe 2")
+        self.assertIn("Markmill, Cohere Transcribe 2", md)
         self.assertIn("Voici le cours.", md)
         self.assertNotIn("`00:00`", md)
 
@@ -117,6 +117,17 @@ class CohereEngineTests(unittest.TestCase):
         self.assertIn("model.safetensors", cohere.FILES)
         self.assertEqual(len(cohere.WEIGHTS_SHA256), 64)
         self.assertEqual(len(cohere.REVISION), 40)  # a commit, not a branch
+
+    def test_previous_model_is_deleted_once_the_new_one_is_ready(self):
+        class Fake:
+            def log(self, message):
+                pass
+
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / cohere.FOLDER).mkdir()
+            (Path(d) / cohere.OLD_FOLDER / "x").mkdir(parents=True)
+            self.assertEqual(cohere._model_dir(Fake(), d), Path(d) / cohere.FOLDER)
+            self.assertFalse((Path(d) / cohere.OLD_FOLDER).exists())
 
     def test_language_is_required(self):
         class Fake:

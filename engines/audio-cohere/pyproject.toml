@@ -5,7 +5,7 @@ description = "Markmill audio and video to Markdown engine (Cohere Transcribe)."
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "torch==2.14.1",
-    "transformers==5.19.0",
+    "transformers==5.27.0",
     "sentencepiece",
     # Needed by the model's feature extractor (transformers).
     "librosa",

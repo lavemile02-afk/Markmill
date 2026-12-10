@@ -10,19 +10,15 @@ Jobs ({"type": "start", "job": {...}}):
       a preview and a checkpoint (segments so far, in work_dir). A stopped job
       resumes at its last finished window. Outputs are written atomically.
 
-Engine (chosen 2026-10-12): Cohere
-Transcribe 03-2026 (2B, Apache-2.0) through transformers' own classes (no
-remote code), on segments of at most 20 s found by silero VAD. The language
-is given by the user (the model has no detection): 14 languages. NVIDIA GPU
-in bfloat16 (float16 before Ampere), else the CPU in float32 (about 4 times
-real time on 12 cores, about 10 GB of memory). Best of six models on a
-corrected 62-min French course, and the only one that writes the spoken French
-"pis" as "puis" rather than "et".
+Engine: Cohere Transcribe 2 (2B, Apache-2.0, since 2026-12-09) through
+transformers' own classes (no remote code), on segments of at most 20 s found
+by silero VAD. The language is given by the user: 14 languages. NVIDIA GPU in
+bfloat16 (float16 before Ampere), else the CPU in float32. Its predecessor,
+Cohere Transcribe 03-2026, was chosen on 2026-10-12 as the best of six models
+on a corrected 62-min French course.
 
-Weights: the official repository is gated (form and token); the model comes
-from an ungated mirror of the same files (Apache-2.0 allows it), pinned to
-one revision and checked against its SHA-256 before use. The author compared
-that SHA-256 with the official repository's on 2026-10-13: identical.
+Weights: the official repository (ungated), pinned to one revision and checked
+against its SHA-256 before use.
 """
 
 from __future__ import annotations
@@ -42,13 +38,16 @@ from markmill_engine import Engine  # noqa: E402
 from markmill_engine.files import sha256, write_json  # noqa: E402
 from markmill_engine import speech  # noqa: E402
 
-MODEL_NAME = "Cohere Transcribe 03-2026"
-REPO = "evewashere/cohere-transcribe-03-2026-ungated"
-REVISION = "29b9036c65620e1a148127c6147543b52358da6a"
-WEIGHTS_SHA256 = "987bd3e141c7bfdb5a78f5db11397ee7737308357e6cc0a3f36a4979b158137a"
-FILES = ["config.json", "generation_config.json", "preprocessor_config.json", "processor_config.json", "special_tokens_map.json",
-         "tokenizer.json", "tokenizer.model", "tokenizer_config.json", "model.safetensors"]  # never the repository's .py files
-FOLDER = "cohere-transcribe-03-2026"
+MODEL_NAME = "Cohere Transcribe 2"
+REPO = "CohereLabs/cohere-transcribe-2.0"
+REVISION = "48365bd792a8542f8a833ee468c261106a9dc80d"
+WEIGHTS_SHA256 = "fa297096a0ca09110b7d21c89a8987ed5e8bfbd377809221dd45f0da11319e30"
+# Never the repository's .py files; the processor needs alignment_tokenizer/ to load (fp8_scales is for FP8 serving only).
+FILES = ["config.json", "generation_config.json", "processor_config.json", "special_tokens_map.json", "tokenizer.json",
+         "tokenizer_config.json", "chat_template.jinja", "model.safetensors",
+         "alignment_tokenizer/tokenizer.json", "alignment_tokenizer/tokenizer_config.json"]
+FOLDER = "cohere-transcribe-2.0"
+OLD_FOLDER = "cohere-transcribe-03-2026"  # the previous model, deleted once this one is ready
 LANGUAGES = ("ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh")
 RATE = speech.RATE
 MAX_SEGMENT_S = 20  # the VAD cuts longer speech; the model takes up to 30 s
@@ -61,19 +60,22 @@ def _model_dir(engine: Engine, models_dir: str) -> Path:
     """The model's folder, downloaded and checked if missing. The download goes
     to "<name>.partial" and is renamed only when complete and verified."""
     final = Path(models_dir) / FOLDER
-    if final.exists():
-        return final
-    from huggingface_hub import snapshot_download
+    if not final.exists():
+        from huggingface_hub import snapshot_download
 
-    partial = final.with_name(FOLDER + ".partial")
-    partial.parent.mkdir(parents=True, exist_ok=True)
-    engine.log("Downloading the speech model (about 4 GB)")
-    snapshot_download(REPO, revision=REVISION, local_dir=partial, allow_patterns=FILES)
-    if sha256(partial / "model.safetensors") != WEIGHTS_SHA256:
-        shutil.rmtree(partial, ignore_errors=True)
-        raise RuntimeError("The downloaded speech model is not the expected file (checksum mismatch); it was deleted. Try again later.")
-    shutil.rmtree(partial / ".cache", ignore_errors=True)
-    partial.rename(final)
+        partial = final.with_name(FOLDER + ".partial")
+        partial.parent.mkdir(parents=True, exist_ok=True)
+        engine.log("Downloading the speech model (about 4.3 GB)")
+        snapshot_download(REPO, revision=REVISION, local_dir=partial, allow_patterns=FILES)
+        if sha256(partial / "model.safetensors") != WEIGHTS_SHA256:
+            shutil.rmtree(partial, ignore_errors=True)
+            raise RuntimeError("The downloaded speech model is not the expected file (checksum mismatch); it was deleted. Try again later.")
+        shutil.rmtree(partial / ".cache", ignore_errors=True)
+        partial.rename(final)
+    old = Path(models_dir) / OLD_FOLDER
+    if old.exists():
+        engine.log(f"Deleting the previous speech model ({old})")
+        shutil.rmtree(old, ignore_errors=True)
     return final
 
 
@@ -91,7 +93,7 @@ def _load(engine: Engine, models_dir: str):
         return _model
     import torch
     from silero_vad import load_silero_vad
-    from transformers import AutoProcessor, CohereAsrForConditionalGeneration
+    from transformers import AutoProcessor, CohereAsrV2ForConditionalGeneration
 
     path = _model_dir(engine, models_dir)
     if torch.cuda.is_available():
@@ -100,7 +102,7 @@ def _load(engine: Engine, models_dir: str):
     else:
         device, dtype = "cpu", torch.float32  # bfloat16 is 15 times slower on the CPU (measured)
     processor = AutoProcessor.from_pretrained(path, trust_remote_code=False)
-    model = CohereAsrForConditionalGeneration.from_pretrained(path, dtype=dtype, trust_remote_code=False).to(device).eval()
+    model = CohereAsrV2ForConditionalGeneration.from_pretrained(path, dtype=dtype, trust_remote_code=False).to(device).eval()
     vad = load_silero_vad()
     engine.log(f"Speech model loaded ({device}, {str(dtype).removeprefix('torch.')})")
     _model = (processor, model, device, dtype, vad)
@@ -121,12 +123,13 @@ def _transcribe(loaded, clips: list, language: str) -> list[str]:
     import torch
 
     processor, model, device, dtype, _ = loaded
-    inputs = processor(audio=clips, language=language, punctuation=True, sampling_rate=RATE, return_tensors="pt")
+    # Clips at 16 kHz (the processor's default); the prompt asks for punctuation and a verbatim transcript.
+    inputs = processor.apply_transcription_request(clips, language=language)
     inputs.pop("audio_chunk_index", None)  # long-audio chunking only: segments are at most 20 s
     inputs = {k: (v.to(device, dtype) if v.is_floating_point() else v.to(device)) for k, v in inputs.items()}
     with torch.inference_mode():
         out = model.generate(**inputs, max_new_tokens=MAX_NEW_TOKENS)
-    return [t.strip() for t in processor.batch_decode(out, skip_special_tokens=True)]
+    return processor.decode(out, skip_special_tokens=True)
 
 
 def convert(engine: Engine, job: dict) -> None:

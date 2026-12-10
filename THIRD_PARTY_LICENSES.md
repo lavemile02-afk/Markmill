@@ -36,7 +36,7 @@ PyAV wheels: https://github.com/PyAV-Org/pyav-ffmpeg and https://ffmpeg.org/down
 
 | Component | License |
 |---|---|
-| **Cohere Transcribe 03-2026** (speech model, Cohere) | **Apache-2.0**. https://huggingface.co/CohereLabs/cohere-transcribe-03-2026, downloaded unmodified from the ungated copy evewashere/cohere-transcribe-03-2026-ungated (weights and configuration only), pinned revision, checked by SHA-256 (identical to the official repository's file) |
+| **Cohere Transcribe 2** (speech model, Cohere) | **Apache-2.0**. https://huggingface.co/CohereLabs/cohere-transcribe-2.0, downloaded unmodified from the official repository (weights and configuration only), pinned revision, checked by SHA-256 |
 | Transformers | Apache-2.0 |
 | PyTorch | BSD-3-Clause |
 | silero-vad (voice activity model and code) | MIT |
